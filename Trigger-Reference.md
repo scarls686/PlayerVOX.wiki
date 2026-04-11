@@ -1,0 +1,311 @@
+# Trigger Reference
+
+Each trigger is defined in a separate JSON file under `data/<pack_id>/vox/triggers/`.
+
+## File Format
+
+```json
+{
+  "trigger": "<trigger_name>",
+  "cooldown": 100,
+  "entries": [
+    {
+      "conditions": { },
+      "sound": "<pack_id>:<sound_name>",
+      "weight": 1,
+      "once": false
+    }
+  ]
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `trigger` | string | The trigger type this file responds to. Must match the filename (by convention). |
+| `cooldown` | int | Cooldown in ticks after this trigger fires. Minimum enforced: 3 ticks. |
+| `entries` | array | List of candidate sounds with their conditions and weights. |
+| `conditions` | object | Optional. Omit or leave empty to match any situation. |
+| `sound` | string | Sound to play, as `<pack_id>:<filename_without_extension>`. |
+| `weight` | int | Relative weight for random selection among entries with the same conditions. |
+| `once` | boolean | Optional. If `true`, this condition group fires only once until conditions are no longer met. Default: `false`. |
+
+---
+
+## Built-in Triggers
+
+### `hurt`
+Fires when the player takes damage and survives.
+
+| Condition | Type | Description |
+|-----------|------|-------------|
+| `damage_type` | string | Vanilla damage type tag ID (e.g. `"minecraft:is_fall"`, `"minecraft:is_fire"`). |
+| `min_damage` | float | Minimum damage amount (inclusive). |
+| `max_damage` | float | Maximum damage amount (inclusive). |
+
+```json
+{
+  "trigger": "hurt",
+  "cooldown": 60,
+  "entries": [
+    { "conditions": { "damage_type": "minecraft:is_fall" }, "sound": "my_pack:hurt_fall",  "weight": 1 },
+    { "conditions": { "min_damage": 10 },                   "sound": "my_pack:hurt_heavy", "weight": 1 },
+    { "conditions": {},                                      "sound": "my_pack:hurt_1", "weight": 2 },
+    { "conditions": {},                                      "sound": "my_pack:hurt_2", "weight": 2 }
+  ]
+}
+```
+
+---
+
+### `death`
+Fires when the player dies.
+
+| Condition | Type | Description |
+|-----------|------|-------------|
+| `damage_type` | string | Vanilla damage type tag ID. |
+
+```json
+{
+  "trigger": "death",
+  "cooldown": 200,
+  "entries": [
+    { "conditions": { "damage_type": "minecraft:is_fall" }, "sound": "my_pack:death_fall", "weight": 1 },
+    { "conditions": {},                                      "sound": "my_pack:death_1", "weight": 1 },
+    { "conditions": {},                                      "sound": "my_pack:death_2", "weight": 1 }
+  ]
+}
+```
+
+---
+
+### `kill`
+Fires when the player kills an entity.
+
+| Condition | Type | Description |
+|-----------|------|-------------|
+| `target_type` | string | Entity type ID (e.g. `"minecraft:zombie"`, `"minecraft:player"`). |
+| `target_is_player` | boolean | `true` to match only player kills, `false` for non-player kills. |
+| `kill_method` | string | `"melee"`, `"projectile"`, or `"any"`. |
+
+```json
+{
+  "trigger": "kill",
+  "cooldown": 40,
+  "entries": [
+    { "conditions": { "target_is_player": true }, "sound": "my_pack:kill_player", "weight": 1 },
+    { "conditions": { "kill_method": "melee" },   "sound": "my_pack:kill_melee",  "weight": 1 },
+    { "conditions": {},                            "sound": "my_pack:kill_1", "weight": 1 }
+  ]
+}
+```
+
+---
+
+### `advancement`
+Fires when the player earns an advancement.
+
+| Condition | Type | Description |
+|-----------|------|-------------|
+| `advancement` | string | Full advancement ID (e.g. `"minecraft:story/mine_diamond"`). |
+
+```json
+{
+  "trigger": "advancement",
+  "cooldown": 20,
+  "entries": [
+    { "conditions": { "advancement": "minecraft:end/kill_dragon" }, "sound": "my_pack:adv_dragon",  "weight": 1 },
+    { "conditions": {},                                              "sound": "my_pack:adv_generic", "weight": 1 }
+  ]
+}
+```
+
+---
+
+### `login`
+Fires when the player joins the server. No conditions.
+
+```json
+{
+  "trigger": "login",
+  "cooldown": 20,
+  "entries": [
+    { "conditions": {}, "sound": "my_pack:login", "weight": 1 }
+  ]
+}
+```
+
+---
+
+### `respawn`
+Fires when the player respawns (after death, or when returning from The End). No conditions.
+
+```json
+{
+  "trigger": "respawn",
+  "cooldown": 20,
+  "entries": [
+    { "conditions": {}, "sound": "my_pack:respawn", "weight": 1 }
+  ]
+}
+```
+
+---
+
+### `sleep`
+Fires when the player sleeps in a bed. No conditions.
+
+```json
+{
+  "trigger": "sleep",
+  "cooldown": 20,
+  "entries": [
+    { "conditions": {}, "sound": "my_pack:sleep", "weight": 1 }
+  ]
+}
+```
+
+---
+
+### `low_health`
+Polled every tick. Fires when the player health is within the specified range and no `hurt`/`death` cooldown is active. Does not fire at 0 HP (reserved for death voice).
+
+| Condition | Type | Description |
+|-----------|------|-------------|
+| `min_health_percent` | float | Minimum health percentage (0.0–1.0, inclusive). |
+| `max_health_percent` | float | Maximum health percentage (0.0–1.0, inclusive). |
+
+See [Once Mechanism](Once-Mechanism) for the recommended pattern combining a one-shot warning with a looping breathing sound.
+
+---
+
+### Custom Triggers
+Any trigger name not listed above is a custom trigger, fired only via the `/vox trigger` command.
+See [Command Reference](Command-Reference).
+
+**Reserved names:** `hurt`, `death`, `kill`, `advancement`, `login`, `respawn`, `sleep`, `low_health`, `tacz_*`
+
+**Recommended naming:** use a `custom_` prefix or a dot (e.g. `custom_taunt`, `my_pack.victory`) to avoid future conflicts.
+
+---
+
+# 触发器参考
+
+每个触发器定义在 `data/<pack_id>/vox/triggers/` 下的独立 JSON 文件中。
+
+## 文件格式
+
+```json
+{
+  "trigger": "<触发器名称>",
+  "cooldown": 100,
+  "entries": [
+    {
+      "conditions": { },
+      "sound": "<pack_id>:<音效名称>",
+      "weight": 1,
+      "once": false
+    }
+  ]
+}
+```
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `trigger` | string | 此文件响应的触发器类型，按惯例与文件名一致。 |
+| `cooldown` | int | 触发后的冷却时间（tick），最小强制为 3 tick。 |
+| `entries` | array | 候选音效列表，每项含条件和权重。 |
+| `conditions` | object | 可选。省略或留空表示匹配任意情况。 |
+| `sound` | string | 播放的音效，格式为 `<pack_id>:<文件名（不含扩展名）>`。 |
+| `weight` | int | 同条件组内随机选择的相对权重。 |
+| `once` | boolean | 可选。为 `true` 时该条件组只触发一次，直到条件不再满足后重置。默认 `false`。 |
+
+---
+
+## 内置触发器
+
+### `hurt`
+玩家受伤且存活时触发。
+
+| 条件 | 类型 | 说明 |
+|------|------|------|
+| `damage_type` | string | 原版伤害类型 Tag ID（如 `"minecraft:is_fall"`、`"minecraft:is_fire"`）。 |
+| `min_damage` | float | 最小伤害量（含）。 |
+| `max_damage` | float | 最大伤害量（含）。 |
+
+```json
+{
+  "trigger": "hurt",
+  "cooldown": 60,
+  "entries": [
+    { "conditions": { "damage_type": "minecraft:is_fall" }, "sound": "my_pack:hurt_fall",  "weight": 1 },
+    { "conditions": { "min_damage": 10 },                   "sound": "my_pack:hurt_heavy", "weight": 1 },
+    { "conditions": {},                                      "sound": "my_pack:hurt_1", "weight": 2 },
+    { "conditions": {},                                      "sound": "my_pack:hurt_2", "weight": 2 }
+  ]
+}
+```
+
+---
+
+### `death`
+玩家死亡时触发。
+
+| 条件 | 类型 | 说明 |
+|------|------|------|
+| `damage_type` | string | 原版伤害类型 Tag ID。 |
+
+---
+
+### `kill`
+玩家击杀实体时触发。
+
+| 条件 | 类型 | 说明 |
+|------|------|------|
+| `target_type` | string | 实体类型 ID（如 `"minecraft:zombie"`、`"minecraft:player"`）。 |
+| `target_is_player` | boolean | `true` 仅匹配玩家击杀，`false` 仅匹配非玩家击杀。 |
+| `kill_method` | string | `"melee"`（近战）、`"projectile"`（远程）或 `"any"`（任意）。 |
+
+---
+
+### `advancement`
+玩家获得进度时触发。
+
+| 条件 | 类型 | 说明 |
+|------|------|------|
+| `advancement` | string | 完整进度 ID（如 `"minecraft:story/mine_diamond"`）。 |
+
+---
+
+### `login`
+玩家加入服务器时触发。无条件字段。
+
+---
+
+### `respawn`
+玩家重生时触发（死亡后重生或从末地返回均触发，不区分）。无条件字段。
+
+---
+
+### `sleep`
+玩家睡觉时触发。无条件字段。
+
+---
+
+### `low_health`
+每 tick 轮询。玩家血量在指定范围内、且当前无 `hurt`/`death` 冷却时触发。血量为 0 时不触发（留给死亡语音）。
+
+| 条件 | 类型 | 说明 |
+|------|------|------|
+| `min_health_percent` | float | 最低血量百分比（0.0～1.0，含）。 |
+| `max_health_percent` | float | 最高血量百分比（0.0～1.0，含）。 |
+
+推荐配合 `once` 机制使用，见 [once 机制](Once-Mechanism)。
+
+---
+
+### 自定义触发器
+不在上述列表中的触发器名均为自定义触发器，只能通过 `/vox trigger` 命令触发。见 [命令参考](Command-Reference)。
+
+**保留名称：** `hurt`、`death`、`kill`、`advancement`、`login`、`respawn`、`sleep`、`low_health`、`tacz_*`
+
+**命名建议：** 使用 `custom_` 前缀或含 `.` 的名称（如 `custom_taunt`、`my_pack.victory`），避免与未来内置触发器冲突。
