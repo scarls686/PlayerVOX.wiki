@@ -13,7 +13,8 @@ Each trigger is defined in a separate JSON file under `data/<pack_id>/vox/trigge
       "conditions": { },
       "sound": "<pack_id>:<sound_name>",
       "weight": 1,
-      "once": false
+      "once": false,
+      "text": "subtitles.<pack_id>.<sound_name>"
     }
   ]
 }
@@ -28,6 +29,7 @@ Each trigger is defined in a separate JSON file under `data/<pack_id>/vox/trigge
 | `sound` | string | Sound to play, as `<pack_id>:<filename_without_extension>`. |
 | `weight` | int | Relative weight for random selection among entries with the same conditions. |
 | `once` | boolean | Optional. If `true`, this condition group fires only once until conditions are no longer met. Default: `false`. |
+| `text` | string | Optional. Translation key for the subtitle shown on screen when this sound plays (e.g. `"subtitles.my_pack.hurt_1"`). Omit or leave empty to show no subtitle. If the key has no translation, the key itself is displayed — so plain text also works. |
 
 ---
 
@@ -203,7 +205,8 @@ See [Command Reference](Command-Reference).
       "conditions": { },
       "sound": "<pack_id>:<音效名称>",
       "weight": 1,
-      "once": false
+      "once": false,
+      "text": "subtitles.<pack_id>.<音效名称>"
     }
   ]
 }
@@ -218,6 +221,7 @@ See [Command Reference](Command-Reference).
 | `sound` | string | 播放的音效，格式为 `<pack_id>:<文件名（不含扩展名）>`。 |
 | `weight` | int | 同条件组内随机选择的相对权重。 |
 | `once` | boolean | 可选。为 `true` 时该条件组只触发一次，直到条件不再满足后重置。默认 `false`。 |
+| `text` | string | 可选。此音效播放时在屏幕上显示的字幕翻译键（如 `"subtitles.my_pack.hurt_1"`）。省略或留空则不显示字幕。若找不到对应翻译，将直接显示键名本身，因此也可以直接填写文本。 |
 
 ---
 
