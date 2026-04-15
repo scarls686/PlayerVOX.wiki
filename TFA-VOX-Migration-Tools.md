@@ -6,7 +6,7 @@
 
 ## English
 
-These two Python scripts help creators migrate existing [TFA-VOX](https://steamcommunity.com/sharedfiles/filedetails/?id=2162130220) voice packs (Garry's Mod) to PlayerVOX format.
+These two Python scripts help creators migrate existing [TFA-VOX](https://steamcommunity.com/sharedfiles/filedetails/?id=2840033698) voice packs (Garry's Mod) to PlayerVOX format.
 
 ### Requirements
 
