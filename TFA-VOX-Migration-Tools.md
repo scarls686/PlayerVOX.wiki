@@ -61,7 +61,7 @@ The script will interactively ask for:
 python tfa_to_playervox.py "takina_vox/lua/tfa_vox/packs/takina.lua"
 
 Pack ID: takina
-Display name: 高城灯花
+Display name: Takina
 Output directory [default: ./output]: ./takina_pack
 ```
 
@@ -196,7 +196,7 @@ python tfa_to_playervox.py <lua文件路径>
 python tfa_to_playervox.py "takina_vox/lua/tfa_vox/packs/takina.lua"
 
 Pack ID: takina
-显示名: 高城灯花
+显示名: 井之上泷奈
 输出目录 [默认 ./output]: ./takina_pack
 ```
 
