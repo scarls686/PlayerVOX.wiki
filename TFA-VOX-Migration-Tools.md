@@ -14,7 +14,7 @@ These two Python scripts help creators migrate existing [TFA-VOX](https://steamc
 - [ffmpeg](https://ffmpeg.org/download.html) (required only for `audio_convert.py`)
   - Must be available in your system `PATH`, or placed in the same directory as the script
 
-Both scripts are located in the [`tools/`](../tree/main/tools) directory of the repository.
+Both scripts are located in the [`tools/`](https://github.com/scarls686/PlayerVOX/tree/master/tools) directory of the repository.
 
 ---
 
@@ -141,7 +141,7 @@ The generated `pack_meta.json` has an empty `description` field and references `
 
 ## 中文
 
-这两个 Python 脚本用于帮助创作者将 [TFA-VOX](https://steamcommunity.com/sharedfiles/filedetails/?id=2162130220)（Garry's Mod）语音包迁移到 PlayerVOX 格式。
+这两个 Python 脚本用于帮助创作者将 [TFA-VOX](https://steamcommunity.com/sharedfiles/filedetails/?id=2840033698)（Garry's Mod）语音包迁移到 PlayerVOX 格式。
 
 ### 环境要求
 
@@ -149,7 +149,7 @@ The generated `pack_meta.json` has an empty `description` field and references `
 - [ffmpeg](https://ffmpeg.org/download.html)（仅 `audio_convert.py` 需要）
   - 需要在系统 `PATH` 中，或与脚本放在同一目录
 
-两个脚本均位于仓库的 [`tools/`](../tree/main/tools) 目录。
+两个脚本均位于仓库的 [`tools/`](https://github.com/scarls686/PlayerVOX/tree/master/tools) 目录。
 
 ---
 
