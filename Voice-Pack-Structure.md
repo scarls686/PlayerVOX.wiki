@@ -22,9 +22,12 @@ vox_packs/
     └── data/
         └── <pack_id>/
             └── vox/
-                └── triggers/
-                    ├── hurt.json   # trigger definitions
-                    ├── death.json
+                ├── triggers/
+                │   ├── hurt.json   # trigger definitions
+                │   ├── death.json
+                │   └── ...
+                └── radial/
+                    ├── agree.json  # radial wheel slots (optional)
                     └── ...
 ```
 
@@ -115,6 +118,13 @@ See [Trigger Reference](Trigger-Reference) for the full format.
 
 ---
 
+## Radial Wheel JSON Files
+
+Each file under `data/<pack_id>/vox/radial/` defines one slot on the radial wheel. This directory is optional — omit it if you do not need a radial wheel.  
+See [Radial Wheel](Radial-Wheel) for the full format.
+
+---
+
 ---
 
 # 语音包结构
@@ -141,9 +151,12 @@ vox_packs/
     └── data/
         └── <pack_id>/
             └── vox/
-                └── triggers/
-                    ├── hurt.json   # 触发器定义
-                    ├── death.json
+                ├── triggers/
+                │   ├── hurt.json   # 触发器定义
+                │   ├── death.json
+                │   └── ...
+                └── radial/
+                    ├── agree.json  # 轮盘扇区定义（可选）
                     └── ...
 ```
 
@@ -231,3 +244,10 @@ vox_packs/
 
 `data/<pack_id>/vox/triggers/` 下的每个文件定义一种触发器类型。  
 完整格式请参阅 [触发器参考](Trigger-Reference)。
+
+---
+
+## 轮盘 JSON 文件
+
+`data/<pack_id>/vox/radial/` 下的每个文件定义轮盘上的一个扇区，此目录为可选项，不需要轮盘功能时可省略。  
+完整格式请参阅 [轮盘菜单](Radial-Wheel)。

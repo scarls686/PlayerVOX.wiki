@@ -69,18 +69,19 @@ Output directory [default: ./output]: ./takina_pack
 ```
 takina_pack/
 ├── pack_meta.json
-└── data/takina/vox/triggers/
-    ├── death.json
-    ├── login.json
-    ├── respawn.json
-    ├── hurt.json
-    ├── kill.json
-    ├── low_health.json
-    ├── tacz_reload.json
-    ├── tacz_shoot.json      ← empty skeleton
-    ├── tacz_kill.json       ← empty skeleton
-    ├── tacz_melee.json      ← empty skeleton
-    └── custom_<id>.json     ← one per callout entry
+├── data/takina/vox/triggers/
+│   ├── death.json
+│   ├── login.json
+│   ├── respawn.json
+│   ├── hurt.json
+│   ├── kill.json
+│   ├── low_health.json
+│   ├── tacz_reload.json
+│   ├── tacz_shoot.json      ← empty skeleton
+│   ├── tacz_kill.json       ← empty skeleton
+│   └── tacz_melee.json      ← empty skeleton
+└── data/takina/vox/radial/
+    └── <id>.json            ← one per callout, up to 8 slots per page
 ```
 
 ---
@@ -96,7 +97,7 @@ takina_pack/
 | `main.reload` | `tacz_reload` | |
 | `damage[*]` | `hurt` | All hitgroups merged |
 | `murder[*]` | `kill` | NPC categories ignored, all merged |
-| `callouts[*]` | `custom_<id>` | One JSON per callout |
+| `callouts[*]` | radial `<id>` | One radial slot per callout, up to 8 per page |
 | `tacz_shoot` / `tacz_kill` / `tacz_melee` | (empty skeletons) | No source data in TFA-VOX |
 | `main.fall` / `jump` / `step` / `heal` / `pickup` / `noammo` | discarded | No equivalent in PlayerVOX |
 | `spot` / `taunt` / `external` | discarded | No equivalent in PlayerVOX |
@@ -204,18 +205,19 @@ Pack ID: takina
 ```
 takina_pack/
 ├── pack_meta.json
-└── data/takina/vox/triggers/
-    ├── death.json
-    ├── login.json
-    ├── respawn.json
-    ├── hurt.json
-    ├── kill.json
-    ├── low_health.json
-    ├── tacz_reload.json
-    ├── tacz_shoot.json      ← 空骨架
-    ├── tacz_kill.json       ← 空骨架
-    ├── tacz_melee.json      ← 空骨架
-    └── custom_<id>.json     ← 每个 callout 一个
+├── data/takina/vox/triggers/
+│   ├── death.json
+│   ├── login.json
+│   ├── respawn.json
+│   ├── hurt.json
+│   ├── kill.json
+│   ├── low_health.json
+│   ├── tacz_reload.json
+│   ├── tacz_shoot.json      ← 空骨架
+│   ├── tacz_kill.json       ← 空骨架
+│   └── tacz_melee.json      ← 空骨架
+└── data/takina/vox/radial/
+    └── <id>.json            ← 每个 callout 一个，每页最多 8 个 slot
 ```
 
 ---
@@ -231,7 +233,7 @@ takina_pack/
 | `main.reload` | `tacz_reload` | |
 | `damage[*]` | `hurt` | 所有 hitgroup 合并 |
 | `murder[*]` | `kill` | 忽略 NPC 分类，全部合并 |
-| `callouts[*]` | `custom_<id>` | 每个 callout 生成一个 JSON |
+| `callouts[*]` | 轮盘 `<id>` | 每个 callout 一个轮盘 slot，每页最多 8 个 |
 | `tacz_shoot` / `tacz_kill` / `tacz_melee` | （空骨架） | TFA-VOX 中无对应事件 |
 | `main.fall` / `jump` / `step` / `heal` / `pickup` / `noammo` | 丢弃 | PlayerVOX 无对应 trigger |
 | `spot` / `taunt` / `external` | 丢弃 | PlayerVOX 无对应 trigger |
