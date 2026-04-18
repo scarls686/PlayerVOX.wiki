@@ -43,16 +43,21 @@ Fires when the player takes damage and survives.
 | `damage_type` | string | Vanilla damage type tag ID (e.g. `"minecraft:is_fall"`, `"minecraft:is_fire"`). |
 | `min_damage` | float | Minimum damage amount (inclusive). |
 | `max_damage` | float | Maximum damage amount (inclusive). |
+| `min_health_percent` | float | Minimum post-damage health percentage (0.0–1.0, inclusive). Evaluated after subtracting the hit's damage. |
+| `max_health_percent` | float | Maximum post-damage health percentage (0.0–1.0, inclusive). |
+
+`min_health_percent`/`max_health_percent` and `min_damage`/`max_damage` are independent and can be combined (e.g. "took at least 6 damage **and** health dropped below 30%"). Place health-conditioned entries before generic ones — the evaluator picks the first matching group.
 
 ```json
 {
   "trigger": "hurt",
   "cooldown": 60,
   "entries": [
-    { "conditions": { "damage_type": "minecraft:is_fall" }, "sound": "my_pack:hurt_fall",  "weight": 1 },
-    { "conditions": { "min_damage": 10 },                   "sound": "my_pack:hurt_heavy", "weight": 1 },
-    { "conditions": {},                                      "sound": "my_pack:hurt_1", "weight": 2 },
-    { "conditions": {},                                      "sound": "my_pack:hurt_2", "weight": 2 }
+    { "conditions": { "max_health_percent": 0.3 },           "sound": "my_pack:hurt_critical", "weight": 1 },
+    { "conditions": { "damage_type": "minecraft:is_fall" },  "sound": "my_pack:hurt_fall",     "weight": 1 },
+    { "conditions": { "min_damage": 10 },                    "sound": "my_pack:hurt_heavy",    "weight": 1 },
+    { "conditions": {},                                       "sound": "my_pack:hurt_1", "weight": 2 },
+    { "conditions": {},                                       "sound": "my_pack:hurt_2", "weight": 2 }
   ]
 }
 ```
@@ -168,6 +173,29 @@ Fires when the player sleeps in a bed. No conditions.
 
 ---
 
+### `pickup`
+Fires when the player picks up an item.
+
+| Condition | Type | Description |
+|-----------|------|-------------|
+| `item` | string | Item ID (e.g. `"minecraft:diamond"`) or item tag with `#` prefix (e.g. `"#minecraft:logs"`). Omit to match any item. |
+
+Use `cooldown` to throttle frequency when no `item` condition is set — without a cooldown, every picked-up item would trigger the voice.
+
+```json
+{
+  "trigger": "pickup",
+  "cooldown": 60,
+  "entries": [
+    { "conditions": { "item": "minecraft:diamond" },   "sound": "my_pack:pickup_diamond", "weight": 1 },
+    { "conditions": { "item": "#minecraft:logs" },     "sound": "my_pack:pickup_wood",    "weight": 1 },
+    { "conditions": {},                                 "sound": "my_pack:pickup_generic", "weight": 1 }
+  ]
+}
+```
+
+---
+
 ### `low_health`
 Polled every tick. Fires when the player health is within the specified range and no `hurt`/`death` cooldown is active. Does not fire at 0 HP (reserved for death voice).
 
@@ -180,11 +208,33 @@ See [Once Mechanism](Once-Mechanism) for the recommended pattern combining a one
 
 ---
 
+### `fall`
+Polled every tick while the player is in free fall. Fires when all of the following are true: the player has fallen more than 0 blocks, is not on the ground, is moving downward, is not climbing (ladder/vine/scaffold), and is not in water or lava. Suppressed while a `hurt` or `death` cooldown is active.
+
+| Condition | Type | Description |
+|-----------|------|-------------|
+| `min_fall_distance` | float | Minimum distance already fallen (in blocks, inclusive). |
+| `max_fall_distance` | float | Maximum distance already fallen (in blocks, inclusive). |
+
+Use `min_fall_distance` to avoid triggering on small hops. `once: true` is recommended for a one-shot scream at the start of a long fall; omit `once` for a looping sound.
+
+```json
+{
+  "trigger": "fall",
+  "cooldown": 400,
+  "entries": [
+    { "conditions": { "min_fall_distance": 22 }, "sound": "my_pack:fall_scream", "weight": 1 }
+  ]
+}
+```
+
+---
+
 ### Custom Triggers
 Any trigger name not listed above is a custom trigger, fired only via the `/vox trigger` command.
 See [Command Reference](Command-Reference).
 
-**Reserved names:** `hurt`, `death`, `kill`, `advancement`, `login`, `respawn`, `sleep`, `low_health`, `tacz_*`
+**Reserved names:** `hurt`, `death`, `kill`, `advancement`, `login`, `respawn`, `sleep`, `pickup`, `low_health`, `fall`, `tacz_*`
 
 **Recommended naming:** use a `custom_` prefix or a dot (e.g. `custom_taunt`, `my_pack.victory`) to avoid future conflicts.
 
@@ -235,16 +285,21 @@ See [Command Reference](Command-Reference).
 | `damage_type` | string | 原版伤害类型 Tag ID（如 `"minecraft:is_fall"`、`"minecraft:is_fire"`）。 |
 | `min_damage` | float | 最小伤害量（含）。 |
 | `max_damage` | float | 最大伤害量（含）。 |
+| `min_health_percent` | float | 受伤后最低血量百分比（0.0～1.0，含）。取值时已减去本次伤害。 |
+| `max_health_percent` | float | 受伤后最高血量百分比（0.0～1.0，含）。 |
+
+`min_health_percent`/`max_health_percent` 与 `min_damage`/`max_damage` 相互独立，可同时使用（如"受伤 6 点以上**且**受伤后血量低于 30%"）。含血量条件的 entry 应写在普通 entry 前面——评估器按顺序匹配第一个满足条件的组。
 
 ```json
 {
   "trigger": "hurt",
   "cooldown": 60,
   "entries": [
-    { "conditions": { "damage_type": "minecraft:is_fall" }, "sound": "my_pack:hurt_fall",  "weight": 1 },
-    { "conditions": { "min_damage": 10 },                   "sound": "my_pack:hurt_heavy", "weight": 1 },
-    { "conditions": {},                                      "sound": "my_pack:hurt_1", "weight": 2 },
-    { "conditions": {},                                      "sound": "my_pack:hurt_2", "weight": 2 }
+    { "conditions": { "max_health_percent": 0.3 },           "sound": "my_pack:hurt_critical", "weight": 1 },
+    { "conditions": { "damage_type": "minecraft:is_fall" },  "sound": "my_pack:hurt_fall",     "weight": 1 },
+    { "conditions": { "min_damage": 10 },                    "sound": "my_pack:hurt_heavy",    "weight": 1 },
+    { "conditions": {},                                       "sound": "my_pack:hurt_1", "weight": 2 },
+    { "conditions": {},                                       "sound": "my_pack:hurt_2", "weight": 2 }
   ]
 }
 ```
@@ -295,6 +350,29 @@ See [Command Reference](Command-Reference).
 
 ---
 
+### `pickup`
+玩家捡起物品时触发。
+
+| 条件 | 类型 | 说明 |
+|------|------|------|
+| `item` | string | 物品 ID（如 `"minecraft:diamond"`）或以 `#` 开头的物品 Tag（如 `"#minecraft:logs"`）。省略则匹配任意物品。 |
+
+不填 `item` 条件时，每次捡取任意物品都会尝试触发——请务必配合 `cooldown` 限频。
+
+```json
+{
+  "trigger": "pickup",
+  "cooldown": 60,
+  "entries": [
+    { "conditions": { "item": "minecraft:diamond" },   "sound": "my_pack:pickup_diamond", "weight": 1 },
+    { "conditions": { "item": "#minecraft:logs" },     "sound": "my_pack:pickup_wood",    "weight": 1 },
+    { "conditions": {},                                 "sound": "my_pack:pickup_generic", "weight": 1 }
+  ]
+}
+```
+
+---
+
 ### `low_health`
 每 tick 轮询。玩家血量在指定范围内、且当前无 `hurt`/`death` 冷却时触发。血量为 0 时不触发（留给死亡语音）。
 
@@ -307,9 +385,31 @@ See [Command Reference](Command-Reference).
 
 ---
 
+### `fall`
+每 tick 轮询。玩家自由下落时触发。满足以下所有条件时触发：已下落距离 > 0、不在地面、Y 方向速度向下、不在攀爬（梯子/藤蔓/脚手架）、不在水中或岩浆中。`hurt` 或 `death` 冷却期间被压制。
+
+| 条件 | 类型 | 说明 |
+|------|------|------|
+| `min_fall_distance` | float | 最小已下落距离（方块数，含）。 |
+| `max_fall_distance` | float | 最大已下落距离（方块数，含）。 |
+
+建议用 `min_fall_distance` 过滤小跳。长距离坠落的惊叫推荐加 `once: true`，循环音效则不加。
+
+```json
+{
+  "trigger": "fall",
+  "cooldown": 400,
+  "entries": [
+    { "conditions": { "min_fall_distance": 22 }, "sound": "my_pack:fall_scream", "weight": 1 }
+  ]
+}
+```
+
+---
+
 ### 自定义触发器
 不在上述列表中的触发器名均为自定义触发器，只能通过 `/vox trigger` 命令触发。见 [命令参考](Command-Reference)。
 
-**保留名称：** `hurt`、`death`、`kill`、`advancement`、`login`、`respawn`、`sleep`、`low_health`、`tacz_*`
+**保留名称：** `hurt`、`death`、`kill`、`advancement`、`login`、`respawn`、`sleep`、`pickup`、`low_health`、`fall`、`tacz_*`
 
 **命名建议：** 使用 `custom_` 前缀或含 `.` 的名称（如 `custom_taunt`、`my_pack.victory`），避免与未来内置触发器冲突。

@@ -76,6 +76,7 @@ takina_pack/
 │   ├── hurt.json
 │   ├── kill.json
 │   ├── low_health.json
+│   ├── pickup.json          ← omitted if main.pickup has no sounds
 │   ├── tacz_reload.json
 │   ├── tacz_shoot.json      ← empty skeleton
 │   ├── tacz_kill.json       ← empty skeleton
@@ -92,14 +93,17 @@ takina_pack/
 |---|---|---|
 | `main.death` | `death` | |
 | `main.spawn` | `login` + `respawn` | Two separate JSONs with the same sounds |
-| `main.crithit` / `crithealth` | `low_health` | Threshold: ≤35% HP |
+| `main.crithit` | `hurt` | Placed before generic entries with `max_health_percent: ≤35%` — fires on hit while low on health |
+| `main.crithealth` | `low_health` | Condition: HP ≤ 35%, loops every cooldown while low |
 | `main.healmax` | `low_health` | Condition: HP = 100%, `once: true` |
+| `main.pickup` | `pickup` | No item condition — any pickup triggers it; relies on cooldown for throttling |
 | `main.reload` | `tacz_reload` | |
-| `damage[*]` | `hurt` | All hitgroups merged |
+| `damage[*]` | `hurt` | All hitgroups merged; placed after `crithit` entries |
 | `murder[*]` | `kill` | NPC categories ignored, all merged |
 | `callouts[*]` | radial `<id>` | One radial slot per callout, up to 8 per page |
 | `tacz_shoot` / `tacz_kill` / `tacz_melee` | (empty skeletons) | No source data in TFA-VOX |
-| `main.fall` / `jump` / `step` / `heal` / `pickup` / `noammo` | discarded | No equivalent in PlayerVOX |
+| `main.fall` | `fall` | Default `min_fall_distance: 22`; omitted if no sounds |
+| `jump` / `step` / `heal` / `noammo` | discarded | No equivalent in PlayerVOX |
 | `spot` / `taunt` / `external` | discarded | No equivalent in PlayerVOX |
 
 ---
@@ -128,9 +132,9 @@ The script will warn about WAV/MP3 files and still generate entries for them. Ru
 
 Default cooldowns are set conservatively. Adjust them to match the character's personality and audio lengths.
 
-**5. `low_health` threshold**
+**5. Low-health threshold**
 
-The script uses 35% HP as the low-health threshold for `crithit`/`crithealth`. Adjust `max_health_percent` in `low_health.json` to better fit your audio.
+The script uses 35% HP as the low-health threshold for both `crithit` and `crithealth`. `crithit` sounds go into `hurt.json` with `"max_health_percent": 0.35` (fires on hit while low on health); `crithealth` sounds go into `low_health.json` with the same threshold (loops while low). Adjust `max_health_percent` in either file to better fit your audio.
 
 **6. `pack_meta.json`**
 
@@ -212,6 +216,7 @@ takina_pack/
 │   ├── hurt.json
 │   ├── kill.json
 │   ├── low_health.json
+│   ├── pickup.json          ← main.pickup 无音效时不生成
 │   ├── tacz_reload.json
 │   ├── tacz_shoot.json      ← 空骨架
 │   ├── tacz_kill.json       ← 空骨架
@@ -228,14 +233,17 @@ takina_pack/
 |---|---|---|
 | `main.death` | `death` | |
 | `main.spawn` | `login` + `respawn` | 生成两个 JSON，音效相同 |
-| `main.crithit` / `crithealth` | `low_health` | 血量阈值 ≤35% |
+| `main.crithit` | `hurt` | 生成带 `max_health_percent: ≤35%` 条件的 entry，排在普通受伤音效前——低血量被击中时触发 |
+| `main.crithealth` | `low_health` | 条件：血量 ≤35%，按冷却循环触发 |
 | `main.healmax` | `low_health` | 条件：血量 = 100%，`once: true` |
+| `main.pickup` | `pickup` | 无物品条件，任意拾取触发，靠 cooldown 限频 |
 | `main.reload` | `tacz_reload` | |
-| `damage[*]` | `hurt` | 所有 hitgroup 合并 |
+| `damage[*]` | `hurt` | 所有 hitgroup 合并；排在 `crithit` entry 之后 |
 | `murder[*]` | `kill` | 忽略 NPC 分类，全部合并 |
 | `callouts[*]` | 轮盘 `<id>` | 每个 callout 一个轮盘 slot，每页最多 8 个 |
 | `tacz_shoot` / `tacz_kill` / `tacz_melee` | （空骨架） | TFA-VOX 中无对应事件 |
-| `main.fall` / `jump` / `step` / `heal` / `pickup` / `noammo` | 丢弃 | PlayerVOX 无对应 trigger |
+| `main.fall` | `fall` | 默认 `min_fall_distance: 22`；无音效时不生成 |
+| `jump` / `step` / `heal` / `noammo` | 丢弃 | PlayerVOX 无对应 trigger |
 | `spot` / `taunt` / `external` | 丢弃 | PlayerVOX 无对应 trigger |
 
 ---
@@ -264,9 +272,9 @@ TFA-VOX 的音频存放在 `sound/player/<名称>/file.wav`，PlayerVOX 需要�
 
 脚本使用保守的默认冷却值，建议根据角色风格和实际音频长度进行调整。
 
-**5. `low_health` 血量阈值**
+**5. 低血量阈值**
 
-`crithit`/`crithealth` 的阈值默认为 35%。根据实际音频语义，调整 `low_health.json` 中的 `max_health_percent`。
+`crithit` 和 `crithealth` 均以 35% 为阈值。`crithit` 音效写入 `hurt.json`，条件为 `"max_health_percent": 0.35`（低血量时被击中触发）；`crithealth` 音效写入 `low_health.json`，同阈值（低血量期间循环触发）。可根据实际音频语义分别调整各文件中的 `max_health_percent`。
 
 **6. `pack_meta.json`**
 
